@@ -1,13 +1,13 @@
 package es.dam.psp.ut2.practicas
 
 import java.io.File
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import kotlin.time.measureTime
 
 /**
- * Práctica 4 · El contador de la UT-1, ahora con un pool de hilos. Código de partida: completa
- * los TODO (sus letras son las de los apartados del enunciado).
+ * Práctica 4 · El contador de la UT-1, ahora con un pool de hilos. Código de partida
  *
  * Apuntes UT-2, apartado 8 (pools, Callable, Future y colecciones concurrentes).
  * Ejecutar: primero practicas/GeneradorDatos.kt (crea datos/); después ▶ junto a `main`.
@@ -19,20 +19,26 @@ import kotlin.time.measureTime
 
 data class Recuento(val fichero: String, val lineas: Long, val palabras: Long)
 
-/**
- * TODO a: cuenta líneas y palabras de [fichero] y suma cada palabra (en minúsculas) en [frecuencias].
- * Varios hilos usarán el mismo mapa a la vez: usa una operación atómica de ConcurrentHashMap (merge).
- */
 fun contar(fichero: File, frecuencias: ConcurrentHashMap<String, Long>): Recuento {
-    TODO("Práctica 4.a")
+    var totalLineas = 0L
+    var totalPalabras = 0L
+
+    fichero.forEachLine { line ->
+        totalLineas +=1
+        val listaPalabras = line.split(" ")
+        listaPalabras.forEach { palabra ->frecuencias.merge(palabra.lowercase(), 1L, Long::plus) }
+        totalPalabras += listaPalabras.size.toLong()
+    }
+    val recuento = Recuento(fichero.name, totalLineas, totalPalabras)
+    return recuento
 }
 
-/**
- * TODO b: procesa todos los ficheros con un pool fijo de [hilos] hilos:
- *  una Callable por fichero, invokeAll, recoger los Future y cerrar el pool (shutdown).
- */
 fun procesar(ficheros: List<File>, hilos: Int, frecuencias: ConcurrentHashMap<String, Long>): List<Recuento> {
-    TODO("Práctica 4.b")
+    val pool = Executors.newFixedThreadPool(hilos)
+    val tareas = ficheros.map{fichero -> Callable {contar(fichero, frecuencias)}}
+    val total = pool.invokeAll(tareas).map { it.get() }
+    pool.shutdown()
+    return total
 }
 
 fun main() {
@@ -45,6 +51,6 @@ fun main() {
         val frecuencias = ConcurrentHashMap<String, Long>()
         lateinit var r: List<Recuento>           // se asigna dentro de measureTime
         val t = measureTime { r = procesar(ficheros, n, frecuencias) }
-        // TODO c: muestra, para cada n, el tiempo, el total de palabras y las 3 palabras más frecuentes.
+        println("Hilos: $n , tiempo: $t , total de palabras: ${r.sumOf { it.palabras }}, top 3 más repetidas: ${frecuencias.entries.sortedByDescending { it.value }.take(3)}")
     }
 }
