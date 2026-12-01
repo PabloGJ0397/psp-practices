@@ -25,4 +25,7 @@ el alumno entienda y verifique el código, no solo que funcione.
 - Excepción: el alumno puede pedirte que cambies SOLO la línea `fabrica` / `fabricaEspera`.
 
 ## Reglas añadidas por el alumno
-<!-- Reto C, apartado a: añade aquí tu regla -->
+Espera de hilos en TaquillaEspera:
+- Los hilos que esperen a que se libere un asiento deben usar wait() dentro de un bloque synchronized, y dentro de un bucle while que compruebe que no hay asientos libres. Si al despertar sigue sin haberlos, vuelven a su wait().
+- devolver() debe llamar a notifyAll() dentro de un synchronized sobre el mismo objeto cuando libere un asiento.
+- Queda prohibido usar sleep() para esperar, porque no suelta el cerrojo e impide que otro hilo devuelva asientos. También queda prohibido poner el wait() dentro de un if y usar una espera activa (un bucle que comprueba una y otra vez sin dormir).
