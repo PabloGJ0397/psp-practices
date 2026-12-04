@@ -9,9 +9,29 @@ package es.dam.psp.ut2.guiada
  */
 class TaquillaSegura(override val aforo: Int) : Taquilla {
 
-    override fun comprar(cliente: String, n: Int): List<Int> = TODO("Reto B")
+    // Único cerrojo: asientos, vendidos y caja solo se leen y escriben teniéndolo.
+    private val cerrojo = Any()
 
-    override fun vendidas(): Int = TODO("Reto B")
+    // asientos[i] es el cliente que ocupa el asiento i, o null si está libre.
+    private val asientos = arrayOfNulls<String>(aforo)
+    private var vendidos = 0
+    private var caja = 0L
 
-    override fun recaudado(): Long = TODO("Reto B")
+    override fun comprar(cliente: String, n: Int): List<Int> = synchronized(cerrojo) {
+        // Todo o nada: se decide antes de tocar ningún asiento.
+        if (n <= 0 || n > aforo - vendidos) {
+            emptyList()
+        } else {
+            val asignados = (0 until aforo).filter { asientos[it] == null }.take(n)
+            asignados.forEach { asientos[it] = cliente }
+            // Se suma lo asignado, no lo pedido.
+            vendidos += asignados.size
+            caja += asignados.size * PRECIO
+            asignados
+        }
+    }
+
+    override fun vendidas(): Int = synchronized(cerrojo) { vendidos }
+
+    override fun recaudado(): Long = synchronized(cerrojo) { caja }
 }
