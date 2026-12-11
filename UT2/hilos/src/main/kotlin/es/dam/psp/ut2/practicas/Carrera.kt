@@ -3,11 +3,10 @@ package es.dam.psp.ut2.practicas
 import kotlin.random.Random
 
 /**
- * Práctica 1 · Carrera de hilos. Código de partida: completa los TODO (sus letras son las de
- * los apartados del enunciado).
+ * Práctica 1 · Carrera de hilos. Código de partida.
  *
  * Apuntes UT-2, apartados 2 (crear, esperar e interrumpir), 3 (estados) y 6.1 (synchronized).
- * Ejecutar: ▶ junto a `main`. Mientras falten los TODO, lanza NotImplementedError.
+ * Ejecutar: ▶ junto a `main`.
  *
  * Cada corredor es un hilo que avanza entre 1 y 10 metros cada 100-300 ms hasta llegar a 100 m.
  * La Meta registra el orden de llegada. Cuando han llegado 3 corredores (podio), el juez
